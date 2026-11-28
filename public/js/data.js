@@ -113,6 +113,8 @@ const CATEGORY_STYLE = {
   Shopping:      { icon: "🛍️", color: "#ec4899" },
   Bills:         { icon: "💡", color: "#f59e0b" },
   Entertainment: { icon: "🎬", color: "#8b5cf6" },
+  Books:         { icon: "📚", color: "#14b8a6" },
+  Health:        { icon: "💊", color: "#ef4444" },
   Other:         { icon: "📦", color: "#6b7280" },
 };
 

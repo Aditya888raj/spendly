@@ -135,6 +135,8 @@ const CATEGORY_WORDS = {
   Bills: ["electricity", "recharge", "broadband", "water bill", "gas", "postpaid", "insurance"],
   Shopping: ["mart", "mall", "store", "supermarket", "fashion", "amazon", "flipkart", "retail"],
   Entertainment: ["cinema", "movie", "pvr", "inox", "netflix", "game", "concert"],
+  Books: ["bookstore", "book store", "books", "stationery", "crossword", "library"],
+  Health: ["pharmacy", "medical", "chemist", "hospital", "clinic", "apollo", "medplus", "diagnostic"],
 };
 
 function guessCategory(text) {

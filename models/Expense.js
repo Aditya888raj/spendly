@@ -7,7 +7,7 @@ const expenseSchema = new mongoose.Schema(
     category: {
       type: String,
       required: true,
-      enum: ['Food', 'Travel', 'Shopping', 'Bills', 'Entertainment', 'Other'],
+      enum: ['Food', 'Travel', 'Shopping', 'Bills', 'Entertainment', 'Books', 'Health', 'Other'],
     },
     date: { type: String, required: true },
     user: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true },

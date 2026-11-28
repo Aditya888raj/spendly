@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Home - Spendly</title>
+  <link rel="stylesheet" href="css/style.css" />
+  <script src="js/theme.js"></script>
+</head>
+<body>
+  <nav class="navbar">
+    <div class="logo">Spendly</div>
+    <div class="nav-links">
+      <span class="greeting" id="greeting"></span>
+      <a href="home.html" class="active">Home</a>
+      <a href="dashboard.html">Dashboard</a>
+      <a href="expenses.html">Expenses</a>
+      <a href="settings.html">Settings</a>
+      <button id="logoutBtn" class="btn btn-small btn-outline">Logout</button>
+    </div>
+  </nav>
+
+  <main class="container">
+    <div class="home-head">
+      <h1>What did you spend on?</h1>
+      <p>Tap a category, enter the amount, and confirm.</p>
+    </div>
+
+    <!-- Category boxes (filled by home.js) -->
+    <section class="tile-grid" id="tileGrid"></section>
+
+    <!-- Other ways to add -->
+    <h2 class="section-label">Other ways to add</h2>
+    <section class="action-grid">
+      <a class="action-card" href="expenses.html?action=scan">
+        <span class="action-icon">📷</span>
+        <div>
+          <strong>Scan a receipt</strong>
+          <span>Take or pick a photo and we fill in the details</span>
+        </div>
+      </a>
+      <a class="action-card sms" href="expenses.html?action=sms">
+        <span class="action-icon">💬</span>
+        <div>
+          <strong>Paste bank SMS</strong>
+          <span>Import spending from your bank messages</span>
+        </div>
+      </a>
+    </section>
+  </main>
+
+  <!-- Quick add window -->
+  <div class="modal-backdrop" id="quickModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h2 id="quickCat"></h2>
+        <button class="close-btn" id="quickClose" type="button">&times;</button>
+      </div>
+
+      <div id="quickError" class="error-msg"></div>
+
+      <form id="quickForm">
+        <div class="form-group">
+          <label for="quickAmount">Amount (₹)</label>
+          <input type="number" id="quickAmount" class="amount-input" inputmode="decimal" min="0.01" step="0.01" placeholder="0" required />
+        </div>
+
+        <div class="form-group">
+          <label for="quickDate">Date</label>
+          <input type="date" id="quickDate" required />
+          <div class="chips">
+            <button type="button" class="chip" id="chipToday">Today</button>
+            <button type="button" class="chip" id="chipYesterday">Yesterday</button>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="quickNote">Note (optional)</label>
+          <input type="text" id="quickNote" placeholder="e.g. Lunch with friends" maxlength="60" />
+        </div>
+
+        <div class="modal-actions">
+          <button type="button" class="btn btn-outline" id="quickCancel">Cancel</button>
+          <button type="submit" class="btn" id="quickConfirm">Confirm</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="js/data.js"></script>
+  <script src="js/home.js"></script>
+</body>
+</html>

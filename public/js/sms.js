@@ -90,7 +90,7 @@ function parseSms(raw) {
 }
 
 // ---------- Import window ----------
-const SMS_CATEGORIES = ["Food", "Travel", "Shopping", "Bills", "Entertainment", "Other"];
+const SMS_CATEGORIES = ["Food", "Travel", "Shopping", "Bills", "Entertainment", "Books", "Health", "Other"];
 
 const smsModal = document.getElementById("smsModal");
 const smsInput = document.getElementById("smsInput");
@@ -205,3 +205,11 @@ smsImportBtn.addEventListener("click", async function () {
   closeSms();
   if (done > 0) showToast(`${done} expense(s) imported`);
 });
+
+// Opened from the Home page: expenses.html?action=sms or ?action=scan
+(function () {
+  const action = new URLSearchParams(location.search).get("action");
+  if (action === "sms") openSms();
+  if (action === "scan") openModal(null);
+  if (action) history.replaceState(null, "", "expenses.html");
+})();

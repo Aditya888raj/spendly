@@ -35,7 +35,7 @@ loginForm.addEventListener("submit", async function (event) {
     // Save the token and user, then go to the dashboard
     localStorage.setItem("token", data.token);
     localStorage.setItem("user", JSON.stringify(data.user));
-    window.location.href = "dashboard.html";
+    window.location.href = "home.html";
   } catch (err) {
     showError("Could not reach the server. Is it running?");
   }
