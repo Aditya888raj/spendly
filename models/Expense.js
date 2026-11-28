@@ -9,8 +9,10 @@ const expenseSchema = new mongoose.Schema(
       required: true,
       enum: ['Food', 'Travel', 'Shopping', 'Bills', 'Entertainment', 'Other'],
     },
-    date: { type: String, required: true }, // "2026-11-22", same format as your frontend
-    user: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true }, // ← add this line
+    date: { type: String, required: true },
+    user: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true },
+    receipt: { type: String, default: '', select: false }, // image, not loaded in lists
+    hasReceipt: { type: Boolean, default: false },
   },
   { timestamps: true }
 );

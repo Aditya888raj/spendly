@@ -11,8 +11,19 @@ const modalTitle = document.getElementById("modalTitle");
 const expenseForm = document.getElementById("expenseForm");
 const errorMsg = document.getElementById("errorMsg");
 
+const receiptInput = document.getElementById("receiptInput");
+const scanStatus = document.getElementById("scanStatus");
+const receiptPreview = document.getElementById("receiptPreview");
+const receiptModal = document.getElementById("receiptModal");
+const receiptImg = document.getElementById("receiptImg");
+
 let allExpenses = [];   // everything loaded from the server
 let editingId = null;   // null = adding, otherwise the id being edited
+
+// Receipt state for the open form
+let receiptData = null;     // a newly chosen image (data URL), or null
+let hadReceipt = false;     // the expense being edited already has a receipt
+let removeReceipt = false;  // the user chose to remove it
 
 // ---------- Load from server ----------
 async function loadExpenses() {
@@ -64,6 +75,7 @@ function renderExpenses() {
         <td>${e.date}</td>
         <td>${formatMoney(e.amount)}</td>
         <td>
+          ${e.hasReceipt ? `<button class="action-btn view" data-id="${e.id}">📎 Receipt</button>` : ""}
           <button class="action-btn edit" data-id="${e.id}">Edit</button>
           <button class="action-btn delete" data-id="${e.id}">Delete</button>
         </td>
@@ -71,6 +83,73 @@ function renderExpenses() {
     )
     .join("");
 }
+
+// ---------- Receipt area inside the form ----------
+function setScanStatus(text, isError) {
+  scanStatus.textContent = text;
+  scanStatus.classList.toggle("bad", !!isError);
+}
+
+function renderReceiptArea() {
+  if (receiptData) {
+    receiptPreview.innerHTML = `
+      <img src="${receiptData}" alt="Receipt preview" />
+      <button type="button" class="action-btn delete" id="removeReceiptBtn">Remove</button>`;
+  } else if (hadReceipt && !removeReceipt) {
+    receiptPreview.innerHTML = `
+      <span>📎 Receipt attached</span>
+      <button type="button" class="action-btn delete" id="removeReceiptBtn">Remove</button>`;
+  } else {
+    receiptPreview.innerHTML = "";
+  }
+}
+
+receiptPreview.addEventListener("click", function (event) {
+  if (event.target.id !== "removeReceiptBtn") return;
+  receiptData = null;
+  removeReceipt = hadReceipt; // if one is saved on the server, remove it on save
+  receiptInput.value = "";
+  setScanStatus("");
+  renderReceiptArea();
+});
+
+// Choose a photo: shrink it, read it, fill the form
+receiptInput.addEventListener("change", async function () {
+  const file = receiptInput.files[0];
+  if (!file) return;
+
+  setScanStatus("Preparing image...");
+  try {
+    receiptData = await compressImage(file);
+    removeReceipt = false;
+    renderReceiptArea();
+  } catch (err) {
+    setScanStatus(err.message, true);
+    return;
+  }
+
+  try {
+    setScanStatus("Reading receipt... 0%");
+    const text = await readText(receiptData, (p) => setScanStatus(`Reading receipt... ${p}%`));
+    const found = parseReceipt(text);
+
+    let filled = 0;
+    if (found.title)    { document.getElementById("title").value = found.title; filled++; }
+    if (found.amount)   { document.getElementById("amount").value = found.amount; filled++; }
+    if (found.date)     { document.getElementById("date").value = found.date; filled++; }
+    if (found.category) { document.getElementById("category").value = found.category; filled++; }
+
+    setScanStatus(
+      filled > 0
+        ? "Done. Please check the details below before saving."
+        : "Could not find any details. Please fill them in yourself.",
+      filled === 0
+    );
+  } catch (err) {
+    // the image is still attached, so the user can enter the details by hand
+    setScanStatus(err.message || "Could not read the receipt. Enter the details yourself.", true);
+  }
+});
 
 // ---------- Modal ----------
 function todayString() {
@@ -82,9 +161,14 @@ function todayString() {
 
 function openModal(expense) {
   errorMsg.style.display = "none";
+  receiptData = null;
+  removeReceipt = false;
+  receiptInput.value = "";
+  setScanStatus("");
 
   if (expense) {
     editingId = expense.id;
+    hadReceipt = !!expense.hasReceipt;
     modalTitle.textContent = "Edit expense";
     document.getElementById("title").value = expense.title;
     document.getElementById("amount").value = expense.amount;
@@ -92,11 +176,13 @@ function openModal(expense) {
     document.getElementById("date").value = expense.date;
   } else {
     editingId = null;
+    hadReceipt = false;
     modalTitle.textContent = "Add expense";
     expenseForm.reset();
     document.getElementById("date").value = todayString();
   }
 
+  renderReceiptArea();
   modal.classList.add("show");
 }
 
@@ -111,6 +197,14 @@ document.getElementById("cancelBtn").addEventListener("click", closeModal);
 
 modal.addEventListener("click", (event) => {
   if (event.target === modal) closeModal();
+});
+
+// Receipt viewer
+document.getElementById("closeReceipt").addEventListener("click", () => {
+  receiptModal.classList.remove("show");
+});
+receiptModal.addEventListener("click", (event) => {
+  if (event.target === receiptModal) receiptModal.classList.remove("show");
 });
 
 // Save (add or edit)
@@ -134,6 +228,9 @@ expenseForm.addEventListener("submit", async function (event) {
   }
 
   const data = { title, amount, category, date };
+  if (receiptData) data.receipt = receiptData;
+  else if (removeReceipt) data.removeReceipt = true;
+
   const wasEditing = editingId !== null;
 
   try {
@@ -153,12 +250,21 @@ expenseForm.addEventListener("submit", async function (event) {
   showToast(wasEditing ? "Expense updated" : "Expense added");
 });
 
-// Edit / Delete buttons
+// Receipt / Edit / Delete buttons in the table
 tbody.addEventListener("click", async function (event) {
   const btn = event.target.closest(".action-btn");
   if (!btn) return;
 
   const id = btn.dataset.id;
+
+  if (btn.classList.contains("view")) {
+    try {
+      receiptImg.src = await getReceipt(id);
+      receiptModal.classList.add("show");
+    } catch (err) {
+      showToast(err.message, "error");
+    }
+  }
 
   if (btn.classList.contains("edit")) {
     const expense = allExpenses.find((e) => e.id === id);

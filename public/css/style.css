@@ -847,3 +847,108 @@ tbody tr:hover { background: #f3faf6; }
 /* ---------- Search box ---------- */
 .search-group { flex: 1; min-width: 200px; }
 
+/* ---------- Receipt scanner ---------- */
+.scan-box {
+  border: 1.5px dashed var(--border);
+  border-radius: 4px;
+  padding: 12px;
+  margin-bottom: 16px;
+  background: rgba(31, 169, 113, 0.06);
+}
+
+.scan-btn {
+  display: inline-block;
+  padding: 8px 14px;
+  background: var(--navy);
+  color: #fff;
+  border-radius: 4px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: transform 0.2s ease, background 0.2s ease;
+}
+.scan-btn:hover { transform: translateY(-1px); background: var(--primary); }
+
+.scan-hint {
+  display: block;
+  margin-top: 6px;
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+
+.scan-status {
+  margin-top: 8px;
+  font-size: 0.85rem;
+  color: var(--accent);
+  font-weight: 500;
+}
+.scan-status:empty { display: none; }
+.scan-status.bad { color: var(--danger); }
+
+.receipt-preview {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 10px;
+  font-size: 0.9rem;
+}
+.receipt-preview:empty { display: none; }
+.receipt-preview img {
+  max-height: 90px;
+  max-width: 120px;
+  border-radius: 4px;
+  border: 1px solid var(--border);
+}
+
+.action-btn.view { color: #1fa971; }
+.action-btn.view:hover { background: #e3f4ea; }
+[data-theme="dark"] .action-btn.view:hover { background: #1e2a47; }
+
+.receipt-modal { max-width: 520px; max-height: 90vh; overflow-y: auto; }
+.receipt-modal img { width: 100%; border-radius: 4px; }
+
+
+/* ---------- SMS import ---------- */
+.form-group textarea {
+  width: 100%;
+  padding: 11px 14px;
+  border: 1.5px solid var(--border);
+  border-radius: 4px;
+  font-family: inherit;
+  font-size: 0.95rem;
+  background: var(--card);
+  color: var(--text);
+  resize: vertical;
+}
+.form-group textarea:focus {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px rgba(27, 142, 242, 0.15);
+}
+
+.sms-modal { max-width: 560px; max-height: 90vh; overflow-y: auto; }
+.sms-results { margin-top: 16px; display: grid; gap: 8px; }
+
+.sms-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+}
+.sms-row.skipped { display: block; opacity: 0.6; background: rgba(0, 0, 0, 0.03); }
+.sms-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.sms-meta { color: var(--muted); font-size: 0.85rem; }
+.sms-dup { color: #e08a00; font-size: 0.78rem; font-weight: 600; }
+.sms-raw { font-size: 0.82rem; color: var(--muted); }
+.sms-reason { font-size: 0.8rem; font-weight: 600; margin-top: 2px; }
+.sms-cat {
+  padding: 6px 8px;
+  border: 1.5px solid var(--border);
+  border-radius: 4px;
+  background: var(--card);
+  color: var(--text);
+  font-family: inherit;
+}
+.sms-check { width: 18px; height: 18px; accent-color: var(--primary); }

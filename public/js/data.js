@@ -143,3 +143,11 @@ function showToast(message, type = "success") {
     setTimeout(() => toast.remove(), 300);
   }, 2800);
 }
+
+// ---------- Receipt image ----------
+async function getReceipt(id) {
+  const res = await fetch(`${API_URL}/${id}/receipt`, { headers: authHeaders() });
+  await checkResponse(res);
+  const data = await res.json();
+  return data.receipt;
+}

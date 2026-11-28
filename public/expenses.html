@@ -59,6 +59,7 @@
       </div>
 
       <button id="clearFilters" class="btn btn-small btn-outline">Clear</button>
+      <button id="smsBtn" class="btn btn-small btn-outline">Paste SMS</button>
       <button id="addBtn" class="btn btn-auto">+ Add expense</button>
     </div>
 
@@ -92,6 +93,15 @@
       <div id="errorMsg" class="error-msg"></div>
 
       <form id="expenseForm">
+        <!-- Receipt scanner -->
+        <div class="scan-box">
+          <label for="receiptInput" class="scan-btn">📷 Scan receipt</label>
+          <input type="file" id="receiptInput" accept="image/*" hidden />
+          <span class="scan-hint">Pick a photo of a bill to fill in the details</span>
+          <div id="scanStatus" class="scan-status"></div>
+          <div id="receiptPreview" class="receipt-preview"></div>
+        </div>
+
         <div class="form-group">
           <label for="title">Title</label>
           <input type="text" id="title" placeholder="e.g. Lunch" required />
@@ -127,7 +137,44 @@
     </div>
   </div>
 
+  <!-- Receipt viewer -->
+  <div class="modal-backdrop" id="receiptModal">
+    <div class="modal receipt-modal">
+      <div class="modal-header">
+        <h2>Receipt</h2>
+        <button class="close-btn" id="closeReceipt" type="button">&times;</button>
+      </div>
+      <img id="receiptImg" alt="Receipt" />
+    </div>
+  </div>
+
+  <!-- SMS import -->
+  <div class="modal-backdrop" id="smsModal">
+    <div class="modal sms-modal">
+      <div class="modal-header">
+        <h2>Import from SMS</h2>
+        <button class="close-btn" id="smsClose" type="button">&times;</button>
+      </div>
+
+      <div class="form-group">
+        <label for="smsInput">Paste your bank messages</label>
+        <textarea id="smsInput" rows="6" placeholder="Paste one or more bank SMS here. Leave a blank line between messages."></textarea>
+      </div>
+      <button type="button" class="btn btn-small" id="smsReadBtn">Read messages</button>
+
+      <div id="smsResults" class="sms-results"></div>
+
+      <div class="modal-actions" style="margin-top:16px;">
+        <button type="button" class="btn btn-outline" id="smsCancel">Cancel</button>
+        <button type="button" class="btn" id="smsImportBtn" style="display:none;">Import</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js"></script>
   <script src="js/data.js"></script>
+  <script src="js/scan.js"></script>
   <script src="js/expenses.js"></script>
+  <script src="js/sms.js"></script>
 </body>
 </html>
