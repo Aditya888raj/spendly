@@ -43,3 +43,10 @@ document.addEventListener("DOMContentLoaded", function () {
 
   updateIcon();
 });
+
+// Footer year
+document.addEventListener("DOMContentLoaded", function () {
+  document.querySelectorAll(".year").forEach((el) => {
+    el.textContent = new Date().getFullYear();
+  });
+});

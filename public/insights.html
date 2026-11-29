@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Insights - Spendly</title>
+  <link rel="stylesheet" href="css/style.css" />
+  <script src="js/theme.js"></script>
+</head>
+<body>
+  <nav class="navbar">
+    <div class="logo">Spendly</div>
+    <div class="nav-links">
+      <span class="greeting" id="greeting"></span>
+      <a href="home.html">Home</a>
+      <a href="dashboard.html">Dashboard</a>
+      <a href="expenses.html">Expenses</a>
+      <a href="insights.html" class="active">Insights</a>
+      <a href="settings.html">Settings</a>
+      <button id="logoutBtn" class="btn btn-small btn-outline">Logout</button>
+    </div>
+  </nav>
+
+  <main class="container">
+    <h1 class="page-title">Insights</h1>
+
+    <section class="two-col insights-top">
+      <div class="card">
+        <h2>🔮 Month-end forecast</h2>
+        <div id="forecastBody"></div>
+      </div>
+
+      <div class="card">
+        <h2>🛒 Can I afford this?</h2>
+        <div class="afford-form">
+          <input type="number" id="affordAmount" min="1" step="1" placeholder="Price (₹)" />
+          <input type="text" id="affordName" placeholder="What is it? (optional)" maxlength="40" />
+        </div>
+        <div id="affordResult" class="verdict"></div>
+        <p class="afford-hint">Type a price to see how it changes your month.</p>
+      </div>
+    </section>
+
+    <section class="card" style="margin-bottom: 24px;">
+      <h2>💡 Smart insights</h2>
+      <div id="insightGrid" class="insight-grid"></div>
+    </section>
+
+    <section class="card">
+      <div class="cal-head">
+        <h2>📅 Spending calendar</h2>
+        <div class="cal-nav">
+          <button type="button" id="calPrev" aria-label="Previous month">&#9664;</button>
+          <span id="calMonth"></span>
+          <button type="button" id="calNext" aria-label="Next month">&#9654;</button>
+        </div>
+      </div>
+
+      <div id="calSummary" class="cal-summary"></div>
+
+      <div class="cal-grid cal-weekdays">
+        <span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span><span>Sun</span>
+      </div>
+      <div class="cal-grid" id="calGrid"></div>
+
+      <div class="cal-legend">
+        Less <i class="lvl0"></i><i class="lvl1"></i><i class="lvl2"></i><i class="lvl3"></i><i class="lvl4"></i> More
+      </div>
+
+      <div id="dayDetail" class="day-detail"></div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div class="footer-brand">
+        <strong>Spendly</strong>
+        <span>Know where your money goes.</span>
+      </div>
+      <div class="footer-links">
+        <a href="home.html">Home</a>
+        <a href="dashboard.html">Dashboard</a>
+        <a href="expenses.html">Expenses</a>
+        <a href="insights.html">Insights</a>
+        <a href="settings.html">Settings</a>
+      </div>
+    </div>
+    <div class="footer-bottom">&copy; <span class="year"></span> Spendly. All rights reserved.</div>
+  </footer>
+
+  <script src="js/data.js"></script>
+  <script src="js/insights.js"></script>
+</body>
+</html>

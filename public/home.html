@@ -15,6 +15,7 @@
       <a href="home.html" class="active">Home</a>
       <a href="dashboard.html">Dashboard</a>
       <a href="expenses.html">Expenses</a>
+      <a href="insights.html">Insights</a>
       <a href="settings.html">Settings</a>
       <button id="logoutBtn" class="btn btn-small btn-outline">Logout</button>
     </div>
@@ -26,12 +27,17 @@
       <p>Tap a category, enter the amount, and confirm.</p>
     </div>
 
-    <!-- Category boxes (filled by home.js) -->
     <section class="tile-grid" id="tileGrid"></section>
 
-    <!-- Other ways to add -->
     <h2 class="section-label">Other ways to add</h2>
     <section class="action-grid">
+      <button type="button" class="action-card voice" id="voiceCard">
+        <span class="action-icon">🎤</span>
+        <div>
+          <strong id="voiceTitle">Speak an expense</strong>
+          <span id="voiceHint">Say "250 for lunch yesterday"</span>
+        </div>
+      </button>
       <a class="action-card" href="expenses.html?action=scan">
         <span class="action-icon">📷</span>
         <div>
@@ -49,6 +55,23 @@
     </section>
   </main>
 
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div class="footer-brand">
+        <strong>Spendly</strong>
+        <span>Know where your money goes.</span>
+      </div>
+      <div class="footer-links">
+        <a href="home.html">Home</a>
+        <a href="dashboard.html">Dashboard</a>
+        <a href="expenses.html">Expenses</a>
+        <a href="insights.html">Insights</a>
+        <a href="settings.html">Settings</a>
+      </div>
+    </div>
+    <div class="footer-bottom">&copy; <span class="year"></span> Spendly. All rights reserved.</div>
+  </footer>
+
   <!-- Quick add window -->
   <div class="modal-backdrop" id="quickModal">
     <div class="modal">
@@ -57,9 +80,15 @@
         <button class="close-btn" id="quickClose" type="button">&times;</button>
       </div>
 
+      <div id="voiceHeard" class="voice-heard"></div>
       <div id="quickError" class="error-msg"></div>
 
       <form id="quickForm">
+        <div class="form-group">
+          <label for="quickCategory">Category</label>
+          <select id="quickCategory"></select>
+        </div>
+
         <div class="form-group">
           <label for="quickAmount">Amount (₹)</label>
           <input type="number" id="quickAmount" class="amount-input" inputmode="decimal" min="0.01" step="0.01" placeholder="0" required />
