@@ -8,7 +8,9 @@ function getToken() {
 function logout() {
   localStorage.removeItem("token");
   localStorage.removeItem("user");
-  window.location.href = "login.html";
+  clearApiCache().finally(function () {
+    window.location.href = "login.html";
+  });
 }
 
 // If there is no token, send the visitor to the login page
@@ -46,11 +48,18 @@ async function getExpenses() {
 }
 
 async function addExpense(expense) {
-  const res = await fetch(API_URL, {
-    method: "POST",
-    headers: authHeaders(),
-    body: JSON.stringify(expense),
-  });
+  if (!navigator.onLine) return queueExpense(expense);
+
+  let res;
+  try {
+    res = await fetch(API_URL, {
+      method: "POST",
+      headers: authHeaders(),
+      body: JSON.stringify(expense),
+    });
+  } catch (err) {
+    return queueExpense(expense); // network failure
+  }
   await checkResponse(res);
 }
 
@@ -185,3 +194,129 @@ function loggingStreak(list) {
   }
   return { current, best, loggedToday };
 }
+
+// =====================================================
+// Offline support: queue expenses and sync them later
+// =====================================================
+function clearApiCache() {
+  if (!("caches" in window)) return Promise.resolve();
+  return caches
+    .keys()
+    .then(function (keys) {
+      return Promise.all(
+        keys.filter(function (k) { return k.startsWith("spendly-api"); })
+            .map(function (k) { return caches.delete(k); })
+      );
+    })
+    .catch(function () {});
+}
+
+// One queue per user, so accounts never mix on a shared device
+function queueKey() {
+  let id = "me";
+  try {
+    const u = JSON.parse(localStorage.getItem("user") || "null");
+    if (u && u.id) id = u.id;
+  } catch (e) { /* ignore */ }
+  return "spendly_queue_" + id;
+}
+
+function getQueue() {
+  try {
+    return JSON.parse(localStorage.getItem(queueKey()) || "[]");
+  } catch (e) {
+    return [];
+  }
+}
+
+function saveQueue(q) {
+  localStorage.setItem(queueKey(), JSON.stringify(q));
+}
+
+function queueExpense(expense) {
+  if (expense.receipt) {
+    throw new Error("You're offline. Receipts can only be saved when you're online.");
+  }
+  const q = getQueue();
+  q.push({
+    title: expense.title,
+    amount: expense.amount,
+    category: expense.category,
+    date: expense.date,
+  });
+  saveQueue(q);
+  updateOfflineBanner();
+  showToast("Offline: saved on this device. It will sync when you're back online.");
+}
+
+function updateOfflineBanner() {
+  let bar = document.getElementById("offlineBar");
+  const pending = getQueue().length;
+  const offline = !navigator.onLine;
+
+  if (!offline && pending === 0) {
+    if (bar) bar.remove();
+    return;
+  }
+  if (!bar) {
+    bar = document.createElement("div");
+    bar.id = "offlineBar";
+    document.body.prepend(bar);
+  }
+  bar.className = offline ? "offline-bar" : "offline-bar syncing";
+  bar.textContent = offline
+    ? "You're offline. " +
+      (pending ? pending + " expense(s) waiting to sync." : "New expenses will sync when you're back online.")
+    : pending + " expense(s) syncing...";
+}
+
+let flushing = false;
+
+async function flushQueue() {
+  if (flushing || !navigator.onLine || !getToken()) return;
+  const queue = getQueue();
+  if (queue.length === 0) return;
+
+  flushing = true;
+  const left = [];
+  let done = 0;
+
+  for (let i = 0; i < queue.length; i++) {
+    try {
+      const res = await fetch(API_URL, {
+        method: "POST",
+        headers: authHeaders(),
+        body: JSON.stringify(queue[i]),
+      });
+      if (res.ok) {
+        done++;
+      } else if (res.status === 401 || res.status >= 500) {
+        left.push(...queue.slice(i)); // keep them and try again later
+        break;
+      }
+      // any other error means the saved expense is invalid, so it is dropped
+    } catch (err) {
+      left.push(...queue.slice(i));
+      break;
+    }
+  }
+
+  saveQueue(left);
+  flushing = false;
+  updateOfflineBanner();
+  if (done > 0) {
+    showToast(done + " offline expense(s) synced");
+    window.dispatchEvent(new Event("expenses-synced"));
+  }
+}
+
+window.addEventListener("online", function () {
+  updateOfflineBanner();
+  flushQueue();
+});
+window.addEventListener("offline", updateOfflineBanner);
+
+document.addEventListener("DOMContentLoaded", function () {
+  updateOfflineBanner();
+  flushQueue();
+});

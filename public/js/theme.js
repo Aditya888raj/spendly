@@ -50,3 +50,54 @@ document.addEventListener("DOMContentLoaded", function () {
     el.textContent = new Date().getFullYear();
   });
 });
+
+// ---------- App install and offline ----------
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", function () {
+    navigator.serviceWorker.register("/sw.js").catch(function () {});
+  });
+}
+
+let installEvent = null;
+
+window.addEventListener("beforeinstallprompt", function (e) {
+  e.preventDefault();
+  installEvent = e;
+  if (localStorage.getItem("installDismissed")) return;
+  showInstallChip();
+});
+
+window.addEventListener("appinstalled", function () {
+  const chip = document.getElementById("installChip");
+  if (chip) chip.remove();
+});
+
+function showInstallChip() {
+  if (document.getElementById("installChip")) return;
+
+  function build() {
+    const chip = document.createElement("div");
+    chip.id = "installChip";
+    chip.innerHTML =
+      '<span>📲 Install Spendly on this device</span>' +
+      '<button type="button" id="installYes">Install</button>' +
+      '<button type="button" id="installNo" aria-label="Dismiss">&times;</button>';
+    document.body.appendChild(chip);
+
+    document.getElementById("installYes").addEventListener("click", function () {
+      if (!installEvent) return;
+      installEvent.prompt();
+      installEvent.userChoice.then(function () {
+        installEvent = null;
+        chip.remove();
+      });
+    });
+    document.getElementById("installNo").addEventListener("click", function () {
+      localStorage.setItem("installDismissed", "1");
+      chip.remove();
+    });
+  }
+
+  if (document.body) build();
+  else document.addEventListener("DOMContentLoaded", build);
+}

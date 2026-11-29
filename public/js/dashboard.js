@@ -188,3 +188,5 @@ async function init() {
 init();
 
 document.getElementById("logoutBtn").addEventListener("click", logout);
+
+window.addEventListener("expenses-synced", init);

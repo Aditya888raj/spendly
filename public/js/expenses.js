@@ -301,3 +301,5 @@ document.getElementById("logoutBtn").addEventListener("click", logout);
 
 // ---------- Start ----------
 loadExpenses();
+
+window.addEventListener("expenses-synced", loadExpenses);
