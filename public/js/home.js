@@ -319,3 +319,17 @@ voiceCard.addEventListener("click", function () {
 });
 
 document.getElementById("logoutBtn").addEventListener("click", logout);
+
+// Streak chip
+(async function () {
+  const chip = document.getElementById("streakChip");
+  if (!chip) return;
+  try {
+    const st = loggingStreak(await getExpenses());
+    chip.textContent =
+      st.current > 0
+        ? `🔥 ${st.current}-day streak${st.loggedToday ? "" : " · log today to keep it"}`
+        : "🔥 Log an expense to start a streak";
+    chip.style.display = "inline-block";
+  } catch (e) { /* ignore */ }
+})();

@@ -153,3 +153,35 @@ async function getReceipt(id) {
   const data = await res.json();
   return data.receipt;
 }
+
+// ---------- Logging streak ----------
+function dayNumber(dateStr) {
+  const [y, m, d] = dateStr.split("-").map(Number);
+  return Math.round(Date.UTC(y, m - 1, d) / 86400000);
+}
+
+function loggingStreak(list) {
+  const days = [...new Set(list.map((e) => e.date))].map(dayNumber).sort((a, b) => a - b);
+  if (days.length === 0) return { current: 0, best: 0, loggedToday: false };
+
+  let best = 1;
+  let run = 1;
+  for (let i = 1; i < days.length; i++) {
+    run = days[i] === days[i - 1] + 1 ? run + 1 : 1;
+    if (run > best) best = run;
+  }
+
+  const now = new Date();
+  const today = Math.round(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()) / 86400000);
+  const set = new Set(days);
+  const loggedToday = set.has(today);
+
+  // the streak stays alive until the end of today
+  let cursor = loggedToday ? today : today - 1;
+  let current = 0;
+  while (set.has(cursor)) {
+    current++;
+    cursor--;
+  }
+  return { current, best, loggedToday };
+}

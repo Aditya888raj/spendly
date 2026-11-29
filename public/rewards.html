@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Rewards - Spendly</title>
+  <link rel="stylesheet" href="css/style.css" />
+  <script src="js/theme.js"></script>
+</head>
+<body>
+  <nav class="navbar">
+    <div class="logo">Spendly</div>
+    <div class="nav-links">
+      <span class="greeting" id="greeting"></span>
+      <a href="home.html">Home</a>
+      <a href="dashboard.html">Dashboard</a>
+      <a href="expenses.html">Expenses</a>
+      <a href="insights.html">Insights</a>
+      <a href="rewards.html" class="active">Rewards</a>
+      <a href="settings.html">Settings</a>
+      <button id="logoutBtn" class="btn btn-small btn-outline">Logout</button>
+    </div>
+  </nav>
+
+  <main class="container">
+    <h1 class="page-title">Rewards</h1>
+
+    <section class="two-col" style="margin-bottom: 24px;">
+      <div class="card">
+        <h2>⭐ Money score <small class="sub">this month</small></h2>
+        <div id="scoreBody"></div>
+      </div>
+
+      <div class="card">
+        <h2>🔥 Logging streak</h2>
+        <div id="streakBody"></div>
+      </div>
+    </section>
+
+    <section class="card" style="margin-bottom: 24px;">
+      <h2>🏅 Badges <small class="sub" id="badgeCount"></small></h2>
+      <div id="badgeGrid" class="badge-grid"></div>
+    </section>
+
+    <section class="card">
+      <h2>🧾 Monthly report card</h2>
+      <div class="report-wrap">
+        <canvas id="reportCanvas"></canvas>
+        <div class="report-side">
+          <p class="sub">Pick a month, then download the card or share it.</p>
+          <div class="cal-nav">
+            <button type="button" id="repPrev" aria-label="Previous month">&#9664;</button>
+            <span id="repMonth"></span>
+            <button type="button" id="repNext" aria-label="Next month">&#9654;</button>
+          </div>
+          <div class="report-actions">
+            <button type="button" class="btn btn-auto" id="repDownload">Download image</button>
+            <button type="button" class="btn btn-auto btn-outline" id="repShare">Share</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div class="footer-brand">
+        <strong>Spendly</strong>
+        <span>Know where your money goes.</span>
+      </div>
+      <div class="footer-links">
+        <a href="home.html">Home</a>
+        <a href="dashboard.html">Dashboard</a>
+        <a href="expenses.html">Expenses</a>
+        <a href="insights.html">Insights</a>
+        <a href="rewards.html">Rewards</a>
+        <a href="settings.html">Settings</a>
+      </div>
+    </div>
+    <div class="footer-bottom">&copy; <span class="year"></span> Spendly. All rights reserved.</div>
+  </footer>
+
+  <script src="js/data.js"></script>
+  <script src="js/rewards.js"></script>
+</body>
+</html>
